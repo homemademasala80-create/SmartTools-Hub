@@ -105,7 +105,7 @@ case'tip':{let t=n(a)*n(b)/100,p=Math.max(1,n(c));out='Tip: '+t.toFixed(2)+'\nTo
 case'numbers':{let x=a.split(/[ ,\n]+/).filter(Boolean).map(Number);if(!x.length||x.some(Number.isNaN))throw Error('Enter valid numbers.');out='Count: '+x.length+'\nSum: '+x.reduce((s,v)=>s+v,0)+'\nAverage: '+(x.reduce((s,v)=>s+v,0)/x.length);break}
 case'ratio':{let x=a.split(/[: ,]+/).map(Number);if(x.length!==2||x.some(v=>!Number.isFinite(v)))throw Error('Enter two numbers, e.g. 12:18');let gcd=(x,y)=>y?gcd(y,x%y):Math.abs(x);let g=gcd(x[0],x[1]);out=(x[0]/g)+':'+(x[1]/g);break}
 case'random':{let lo=n(a),hi=n(b),count=Math.min(100,Math.max(1,n(c)||1));if(hi<lo)throw Error('Maximum must be greater than minimum.');out=Array.from({length:count},()=>Math.floor(Math.random()*(hi-lo+1))+lo).join(', ');break}
-case'time':{let total=n(a)*60+n(b)+n(c);out=Math.floor(total/60)+' hours '+Math.abs(total%60)+' minutes';break}
+case'time':{let total=n(a)*60+n(b)+n(c),sign=total<0?'-':'',abs=Math.abs(total);out=sign+Math.floor(abs/60)+' hours '+(abs%60)+' minutes';break}
 case'days':{let x=new Date(a),y=new Date(b);if(!a||!b||isNaN(+x)||isNaN(+y))throw Error('Choose both dates.');out=Math.round(Math.abs(y-x)/86400000)+' days';break}
 case'length':case'weight':{let factors=id==='length'?{m:1,km:1000,cm:.01,mm:.001,mi:1609.344,ft:.3048,in:.0254}:{kg:1,g:.001,lb:.45359237,oz:.0283495};out=(n(a)*factors[b]/factors[c]).toLocaleString(undefined,{maximumFractionDigits:8})+' '+c;break}
 case'temp':{let v=n(a),z=b==='F'?(v-32)*5/9:b==='K'?v-273.15:v;let r=c==='F'?z*9/5+32:c==='K'?z+273.15:z;out=r.toFixed(2)+' °'+c;break}
