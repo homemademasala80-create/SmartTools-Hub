@@ -103,20 +103,20 @@ case'percent':out=(n(a)/100*n(b)).toLocaleString()+' ('+a+'% of '+b+')';break;
 case'discount':out='You save: '+(n(a)*n(b)/100).toFixed(2)+'\nSale price: '+(n(a)*(1-n(b)/100)).toFixed(2);break;
 case'tip':{let t=n(a)*n(b)/100,p=Math.max(1,n(c));out='Tip: '+t.toFixed(2)+'\nTotal: '+(n(a)+t).toFixed(2)+'\nPer person: '+((n(a)+t)/p).toFixed(2);break}
 case'numbers':{let x=a.split(/[ ,\n]+/).filter(Boolean).map(Number);if(!x.length||x.some(Number.isNaN))throw Error('Enter valid numbers.');out='Count: '+x.length+'\nSum: '+x.reduce((s,v)=>s+v,0)+'\nAverage: '+(x.reduce((s,v)=>s+v,0)/x.length);break}
-case'ratio':{let x=a.split(/[: ,]+/).map(Number);if(x.length!==2||x.some(v=>!Number.isFinite(v)))throw Error('Enter two numbers, e.g. 12:18');let gcd=(x,y)=>y?gcd(y,x%y):Math.abs(x);let g=gcd(x[0],x[1]);out=(x[0]/g)+':'+(x[1]/g);break}
+case'ratio':{let x=a.split(/[: ,]+/).map(Number);if(x.length!==2||x.some(v=>!Number.isFinite(v))||(!x[0]&&!x[1]))throw Error('Enter two valid numbers, e.g. 12:18.');let g=gcd(x[0],x[1]);out=(x[0]/g)+':'+(x[1]/g);break}
 case'random':{let lo=n(a),hi=n(b),count=Math.min(100,Math.max(1,n(c)||1));if(hi<lo)throw Error('Maximum must be greater than minimum.');out=Array.from({length:count},()=>Math.floor(Math.random()*(hi-lo+1))+lo).join(', ');break}
 case'time':{let total=n(a)*60+n(b)+n(c),sign=total<0?'-':'',abs=Math.abs(total);out=sign+Math.floor(abs/60)+' hours '+(abs%60)+' minutes';break}
 case'days':{let x=new Date(a),y=new Date(b);if(!a||!b||isNaN(+x)||isNaN(+y))throw Error('Choose both dates.');out=Math.round(Math.abs(y-x)/86400000)+' days';break}
 case'length':case'weight':{let factors=id==='length'?{m:1,km:1000,cm:.01,mm:.001,mi:1609.344,ft:.3048,in:.0254}:{kg:1,g:.001,lb:.45359237,oz:.0283495};out=(n(a)*factors[b]/factors[c]).toLocaleString(undefined,{maximumFractionDigits:8})+' '+c;break}
-case'temp':{let v=n(a),z=b==='F'?(v-32)*5/9:b==='K'?v-273.15:v;let r=c==='F'?z*9/5+32:c==='K'?z+273.15:z;out=r.toFixed(2)+' °'+c;break}
+case'temp':{let v=n(a);if(!Number.isFinite(v)||!['C','F','K'].includes(b)||!['C','F','K'].includes(c))throw Error('Enter a valid temperature and units.');if(b==='K'&&v<0)throw Error('Kelvin cannot be below zero.');let z=b==='F'?(v-32)*5/9:b==='K'?v-273.15:v,r=c==='F'?z*9/5+32:c==='K'?z+273.15:z;if(r< -273.15)throw Error('Temperature is below absolute zero.');out=r.toFixed(2)+' °'+c;break}
 case'data':case'speed':{let f=id==='data'?{B:1,KB:1024,MB:1048576,GB:1073741824,TB:1099511627776}:{kmh:1,mph:1.609344,ms:3.6};out=(n(a)*(f[b]/f[c])).toLocaleString(undefined,{maximumFractionDigits:8})+' '+c;break}
-case'base':{let x=parseInt(a,Number(b));if(!Number.isFinite(x))throw Error('Invalid number for selected base.');out=x.toString(Number(c)).toUpperCase();break}
+case'base':{let from=Number(b),to=Number(c),raw=a.trim(),patterns={2:/^-?[01]+$/,8:/^-?[0-7]+$/,10:/^-?\d+$/,16:/^-?[0-9a-f]+$/i};if(!patterns[from]||![2,8,10,16].includes(to)||!patterns[from].test(raw))throw Error('Enter a valid number for the selected base.');let x=parseInt(raw,from);out=x.toString(to).toUpperCase();break}
 case'words':case'chars':out='Words: '+(a.trim()?a.trim().split(/\s+/).length:0)+'\nCharacters (with spaces): '+a.length+'\nCharacters (without spaces): '+a.replace(/\s/g,'').length+'\nLines: '+(a? a.split(/\r?\n/).length:0);break;
 case'case':out=b==='upper'?a.toUpperCase():b==='lower'?a.toLowerCase():b==='title'?a.toLowerCase().replace(/\b\w/g,x=>x.toUpperCase()):a.charAt(0).toUpperCase()+a.slice(1).toLowerCase();break;
 case'spaces':out=a.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();break;
 case'reverse':out=a.split('').reverse().join('');break;
 case'slug':out=a.toLowerCase().trim().replace(/[^\w\s-]/g,'').replace(/[\s_-]+/g,'-').replace(/^-|-$/g,'');break;
-case'replace':out=a.split(b).join(c);break;
+case'replace':if(!b)throw Error('Enter the text you want to find.');out=a.split(b).join(c);break;
 case'dedupe':out=[...new Set(a.split(/\r?\n/))].join('\n');break;
 case'sort':out=a.split(/\r?\n/).sort((x,y)=>x.localeCompare(y)).join('\n');break;
 case'shuffle':{let x=a.split(/\r?\n/);for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}out=x.join('\n');break}
@@ -149,7 +149,7 @@ else if(id==='crop'){let shape=a||'square',ratio=shape==='portrait'?4/5:shape===
 else if(id==='circlecrop'){let side=Math.min(w,h);canvas.width=side;canvas.height=side;ctx.beginPath();ctx.arc(side/2,side/2,side/2,0,Math.PI*2);ctx.clip();ctx.drawImage(img,(w-side)/2,(h-side)/2,side,side,0,0,side,side);out='Circular image created.'}
 else if(id==='rotateimg'){let angle=Number(a||90)*Math.PI/180;canvas.width=(Number(a)===180?w:h);canvas.height=(Number(a)===180?h:w);ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(angle);ctx.drawImage(img,-w/2,-h/2);out='Image rotated.'}
 else if(id==='flipimg'){canvas.width=w;canvas.height=h;ctx.translate(a==='h'?w:0,a==='v'?h:0);ctx.scale(a==='h'?-1:1,a==='v'?-1:1);ctx.drawImage(img,0,0);out='Image flipped.'}
-else if(id==='watermark'){canvas.width=w;canvas.height=h;ctx.drawImage(img,0,0);ctx.font=Math.max(18,Math.round(w/25))+'px sans-serif';ctx.fillStyle='rgba(255,255,255,.65)';ctx.textAlign='right';ctx.fillText(b||'Watermark',w-20,h-20);out='Watermark added.'}
+else if(id==='watermark'){canvas.width=w;canvas.height=h;ctx.drawImage(img,0,0);ctx.font=Math.max(18,Math.round(w/25))+'px sans-serif';ctx.fillStyle='rgba(255,255,255,.75)';ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=2;ctx.textAlign='right';ctx.strokeText(a||'Watermark',w-20,h-20);ctx.fillText(a||'Watermark',w-20,h-20);out='Watermark added.'}
 else if(id==='grayscale'){canvas.width=w;canvas.height=h;ctx.filter='grayscale(1)';ctx.drawImage(img,0,0);out='Grayscale image created.'}
 else if(id==='palette'){canvas.width=1;canvas.height=1;ctx.drawImage(img,0,0,1,1);let px=ctx.getImageData(0,0,1,1).data;out='Sampled color: #'+[...px].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();break}
 else{canvas.width=64;canvas.height=64;ctx.drawImage(img,0,0,64,64);out='Favicon PNG created.'}
@@ -165,7 +165,7 @@ if(id==='pdfdelete'){let remove=new Set();for(let part of a.split(',')){let m=pa
 if(id==='pdfnumbers'||id==='pdfwatermark'){pdf.getPages().forEach((p,i)=>{let {width,height}=p.getSize();p.drawText(id==='pdfnumbers'?String(i+1):(a||'WATERMARK'),{x:width/2-20,y:20,size:12,color:PDFLib.rgb(.55,.55,.55),opacity:.55})})}
 downloadBlob(new Blob([await pdf.save()],{type:'application/pdf'}),'edited.pdf');out='PDF processed. Download should start now.';break}
 case'diff':{let x=a.split(/\r?\n/),y=b.split(/\r?\n/),lines=[];for(let i=0;i<Math.max(x.length,y.length);i++){if(x[i]!==y[i]){if(x[i]!==undefined)lines.push('- '+x[i]);if(y[i]!==undefined)lines.push('+ '+y[i])}}out=lines.length?lines.join('\n'):'No differences found.';break}
-case'typing':{let elapsed=Math.max(1,(Date.now()-(window.__typingStart||Date.now()))/60000),words=a.trim()?a.trim().split(/\s+/).length:0;out='Typing speed: '+Math.round(words/elapsed)+' WPM\nWords typed: '+words;break}
+case'typing':{let prompt=$('typingPrompt')?.textContent||'',elapsed=Math.max(.001,(Date.now()-(window.__typingStart||Date.now()))/60000),typed=a,words=typed.trim()?typed.trim().split(/\s+/).length:0,correct=0;for(let i=0;i<Math.min(prompt.length,typed.length);i++)if(prompt[i]===typed[i])correct++;let accuracy=typed.length?correct/Math.max(prompt.length,typed.length)*100:0;out='Typing speed: '+Math.round(words/elapsed)+' WPM\nAccuracy: '+accuracy.toFixed(1)+'%\nWords typed: '+words+'\nTime: '+Math.round(elapsed*60)+' seconds';break}
 case'reading':{let words=a.trim()?a.trim().split(/\s+/).length:0;out='Word count: '+words+'\nEstimated reading time: '+Math.max(1,Math.ceil(words/200))+' minute(s)';break}
 case'sentences':out='Sentences: '+(a.match(/[.!?]+(?=\s|$)/g)||[]).length+'\nWords: '+(a.trim()?a.trim().split(/\s+/).length:0)+'\nParagraphs: '+a.split(/\n\s*\n/).filter(x=>x.trim()).length;break;
 case'linebreaks':out=a.replace(/\s*\n+\s*/g,' ').trim();break;
@@ -188,14 +188,14 @@ case'regex':{let re=new RegExp(a,'g'),matches=b.match(re)||[];out='Matches: '+ma
 case'sha256':{let hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(a));out=[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('');break}
 case'jwt':{let parts=a.split('.');if(parts.length<2)throw Error('Enter a valid JWT.');let decode=x=>JSON.stringify(JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g,'+').replace(/_/g,'/'))))),null,2);out='HEADER\n'+decode(parts[0])+'\nPAYLOAD\n'+decode(parts[1]);break}
 case'roman':{let v=n(a);if(!Number.isInteger(v)||v<1||v>3999)throw Error('Enter a whole number from 1 to 3999.');let pairs=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];out='';for(let [v0,s0] of pairs)while(v>=v0){out+=s0;v-=v0}break}
-case'fraction':{let x=n(a),y=n(b),z=n(c),w=n(d);if(!y||!w)throw Error('Denominators cannot be zero.');let top,bot;if(val('c')==='+'){top=x*w+z*y;bot=y*w}else if(val('c')==='-'){top=x*w-z*y;bot=y*w}else if(val('c')==='*'){top=x*z;bot=y*w}else{top=x*w;bot=y*z}let g=gcd(top,bot);out=(top/g)+'/'+(bot/g);break}
+case'fraction':{let x=n(a),y=n(b),z=n(d),w=n(val('e')),op=c;if(![x,y,z,w].every(Number.isFinite)||!y||!w)throw Error('Enter valid fractions with non-zero denominators.');let top,bot;if(op==='+'){top=x*w+z*y;bot=y*w}else if(op==='-'){top=x*w-z*y;bot=y*w}else if(op==='*'){top=x*z;bot=y*w}else{if(!z)throw Error('Cannot divide by a zero fraction.');top=x*w;bot=y*z}let g=gcd(top,bot);out=(top/g)+'/'+(bot/g);break}
 case'emi':case'margin':case'gst':case'salaryhour':case'savings':{
 if(id==='emi'){let p=n(a),r=n(b)/1200,m=n(c)*12,pay=r?p*r/(1-Math.pow(1+r,-m)):p/m;if(!p||!m)throw Error('Enter valid amount and term.');out='Monthly instalment: '+pay.toFixed(2);break}
 if(id==='margin'){let sell=n(a),cost=n(b);out='Profit: '+(sell-cost).toFixed(2)+'\nMargin: '+(sell?((sell-cost)/sell*100).toFixed(2):'0')+'%';break}
 if(id==='gst'){let amount=n(a),rate=n(b);out='GST amount: '+(amount*rate/100).toFixed(2)+'\nTotal with GST: '+(amount*(1+rate/100)).toFixed(2);break}
 if(id==='salaryhour'){let hours=n(b)*n(c);if(!hours)throw Error('Enter working hours.');out='Hourly estimate: '+(n(a)/hours).toFixed(2);break}
 let gap=n(a)-n(b),months=n(c);if(months<=0)throw Error('Enter number of months.');out='Monthly savings needed: '+(gap/months).toFixed(2);break}
-case'pomodoro':{let mins=Math.max(1,Math.min(180,n(a)||25));$('result').textContent='Focus session started: '+mins+' minutes.';let end=Date.now()+mins*60000;let tick=()=>{let left=Math.max(0,Math.ceil((end-Date.now())/1000));$('result').textContent='Time remaining: '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(!left){clearInterval(window.__pomoTimer);$('result').textContent='Focus session complete. Take a break.'}};clearInterval(window.__pomoTimer);tick();window.__pomoTimer=setInterval(tick,1000);return}
+case'pomodoro':{let focus=Math.max(1,Math.min(180,n(a)||25)),rest=Math.max(1,Math.min(60,n(b)||5)),phase='Focus',end=Date.now()+focus*60000;clearInterval(window.__pomoTimer);let tick=()=>{let left=Math.max(0,Math.ceil((end-Date.now())/1000));$('result').textContent=phase+' session: '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(!left){if(phase==='Focus'){phase='Break';end=Date.now()+rest*60000;$('result').textContent='Focus complete. Break started.'}else{clearInterval(window.__pomoTimer);$('result').textContent='Break complete. Pomodoro cycle finished.'}}};tick();window.__pomoTimer=setInterval(tick,1000);return}
 default:throw Error('This tool is not implemented yet.');}
 }catch(e){out='Error: '+e.message} $('result').textContent=out}
 function gcd(x,y){return y?gcd(y,x%y):Math.abs(x)||1}
