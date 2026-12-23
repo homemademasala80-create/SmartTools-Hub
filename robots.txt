@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://smarttool-hub.vercel.app/sitemap.xml
