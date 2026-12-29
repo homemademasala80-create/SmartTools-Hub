@@ -3,6 +3,8 @@
 <url><loc>https://nexora-tools-150.vercel.app/</loc></url>
 <url><loc>https://nexora-tools-150.vercel.app/age-calculator/</loc></url>
 <url><loc>https://nexora-tools-150.vercel.app/percentage-calculator/</loc></url>
+<url><loc>https://nexora-tools-150.vercel.app/simple-calculator/</loc></url>
+<url><loc>https://nexora-tools-150.vercel.app/scientific-calculator/</loc></url>
 <url><loc>https://nexora-tools-150.vercel.app/discount-calculator/</loc></url>
 <url><loc>https://nexora-tools-150.vercel.app/tip-calculator/</loc></url>
 <url><loc>https://nexora-tools-150.vercel.app/average-calculator/</loc></url>
@@ -15,7 +17,6 @@
 <url><loc>https://nexora-tools-150.vercel.app/data-size-converter/</loc></url>
 <url><loc>https://nexora-tools-150.vercel.app/speed-converter/</loc></url>
 <url><loc>https://nexora-tools-150.vercel.app/number-base-converter/</loc></url>
-<url><loc>https://nexora-tools-150.vercel.app/word-counter/</loc></url>
 <url><loc>https://nexora-tools-150.vercel.app/character-counter/</loc></url>
 <url><loc>https://nexora-tools-150.vercel.app/case-converter/</loc></url>
 <url><loc>https://nexora-tools-150.vercel.app/remove-extra-spaces/</loc></url>
@@ -149,7 +150,6 @@
 <url><loc>https://nexora-tools-150.vercel.app/color-contrast-checker/</loc></url>
 <url><loc>https://nexora-tools-150.vercel.app/text-statistics/</loc></url>
 <url><loc>https://nexora-tools-150.vercel.app/csv-to-json-converter/</loc></url>
-<url><loc>https://nexora-tools-150.vercel.app/initial-letter-extractor/</loc></url>
 <url><loc>https://nexora-tools-150.vercel.app/about/</loc></url>
 <url><loc>https://nexora-tools-150.vercel.app/contact/</loc></url>
 <url><loc>https://nexora-tools-150.vercel.app/privacy-policy/</loc></url>
